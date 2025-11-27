@@ -96,11 +96,16 @@ def extract_plugins(als_path, uuid_map=None):
         with gzip.open(als_path, "rt", encoding="utf-8", errors="ignore") as f:
             content = f.read()
         root = ET.fromstring(content)
+        
+        # Look for plugin devices
+        plugin_tags = ["PluginDevice", "AuPluginDevice", "Vst3PluginDevice", "VstPluginDevice"]
+        
         for elem in root.iter():
             tag = strip_ns(elem.tag)
-            if tag in ["PluginDevice", "AuPluginDevice", "Vst3PluginDevice", "VstPluginDevice"]:
+            if tag in plugin_tags:
                 plugin_name = None
                 plugin_type = None
+                
                 if tag == "AuPluginDevice":
                     plugin_type = "AU"
                 elif tag == "Vst3PluginDevice":
@@ -109,24 +114,53 @@ def extract_plugins(als_path, uuid_map=None):
                     plugin_type = "VST"
                 else:
                     plugin_type = "Plugin"
-                for child in elem:
-                    child_tag = strip_ns(child.tag)
-                    if child_tag == "PluginName":
-                        plugin_name = child.get("Value", "")
-                    elif child_tag == "Name":
-                        if not plugin_name:
-                            plugin_name = child.get("Value", "")
+                
+                # Try to find plugin name from PluginDesc
+                for desc in elem.iter():
+                    desc_tag = strip_ns(desc.tag)
+                    if desc_tag == "PluginDesc":
+                        # Look for VstPluginInfo or AuPluginInfo
+                        for info in desc:
+                            info_tag = strip_ns(info.tag)
+                            if info_tag in ["VstPluginInfo", "Vst3PluginInfo", "AuPluginInfo"]:
+                                # Get plugin name from nested elements
+                                for name_elem in info:
+                                    name_tag = strip_ns(name_elem.tag)
+                                    if name_tag in ["PlugName", "Name"]:
+                                        val = name_elem.get("Value", "")
+                                        if val:
+                                            plugin_name = val
+                                            break
+                                if plugin_name:
+                                    break
+                        if plugin_name:
+                            break
+                
+                # Fallback: try direct child elements
+                if not plugin_name:
+                    for child in elem:
+                        child_tag = strip_ns(child.tag)
+                        if child_tag in ["PluginName", "Name"]:
+                            val = child.get("Value", "")
+                            if val:
+                                plugin_name = val
+                                break
+                
+                # Fallback: try element attributes
                 if not plugin_name:
                     for attr in ["Name", "Value"]:
                         if elem.get(attr):
                             plugin_name = elem.get(attr)
                             break
+                
                 if plugin_name:
+                    # Check if name is a UUID and try to resolve it
                     match = UUID_RE.search(plugin_name)
                     if match:
                         uuid = match.group(0)
                         if uuid in uuid_map:
                             plugin_name = uuid_map[uuid]
+                    
                     plugins.append({
                         "name": plugin_name,
                         "type": plugin_type,

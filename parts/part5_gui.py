@@ -56,7 +56,7 @@ class ScannerApp:
         ttk.Button(top_frame, text="Export CSV", command=self.export_csv).pack(side=tk.LEFT, padx=5)
         ttk.Label(top_frame, text="Search:").pack(side=tk.LEFT, padx=(20, 5))
         self.search_var = tk.StringVar()
-        self.search_var.trace("w", self.on_search)
+        self.search_var.trace_add("write", self.on_search)
         search_entry = ttk.Entry(top_frame, textvariable=self.search_var, width=30)
         search_entry.pack(side=tk.LEFT, padx=5)
         self.folder_label = ttk.Label(top_frame, text="No folder selected")
