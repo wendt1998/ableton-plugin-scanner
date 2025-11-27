@@ -1,49 +1,72 @@
-# Ableton Plugin Scanner — Enhanced Edition
+# Ableton Plugin Scanner
 
-A powerful Python tool to scan your Ableton Live projects and analyze plugin usage.
+A Python tool to scan Ableton Live projects (.als files) and analyze plugin usage across your projects.
 
 ## Features
 
-### 🔍 Analysis
-- **Missing Plugin Detection** - Find plugins used in projects but not installed
-- **Plugin Version Tracking** - Extract versions from installed plugins
-- **Duplicate Detection** - Find plugins used in multiple formats (VST2/VST3/AU)
-- **Project Compatibility Check** - Check if projects work on other systems
-- **Developer Info** - Shows plugin manufacturer (100+ plugins mapped)
-
-### 🗂️ Organization
-- **Plugin Categories** - Group by type (Synth, EQ, Compressor, Reverb, etc.)
-- **Favorites System** - Mark plugins with ⭐
-- **Search/Filter** - Filter all tabs by name, developer, or category
-
-### 📁 Project Management
-- **Open in Finder** - Right-click to reveal .als file location
-- **Project Date Info** - See when projects were last modified
-- **Batch Operations** - Analyze multiple projects together
-
-### 🔧 Technical
-- **Watch Folder** - Auto-rescan when new projects are added
-- **7 Tabs** - Combined, By Format, Third-Party, Native, By Category, By Developer, Excluded
-- **CSV Export** - Export scan results and missing plugins
+- **Scan Projects** - Scan folders for Ableton Live projects
+- **Plugin Detection** - Extract all VST, VST3, and AU plugins used
+- **Developer Info** - Automatic developer identification for 100+ plugins
+- **Category Classification** - Group plugins by type (Synth, EQ, Compressor, etc.)
+- **Dark Theme UI** - Modern dark interface
+- **Search & Filter** - Filter plugins by name or developer
+- **Tabbed Views** - All Plugins, Third-Party, Native, By Developer
+- **Top 10 Chart** - Visual chart of most-used plugins
+- **CSV Export** - Export results for further analysis
+- **Double-click Details** - See which projects use each plugin
 
 ## Installation
 
+1. Install Python 3.9 or later
+2. Install dependencies:
+
 ```bash
-pip install matplotlib
-pip install watchdog  # Optional, for folder watching
+pip install -r requirements.txt
 ```
 
 ## Usage
+
+### Option 1: Run Combined Script
+
+First, combine the parts:
+
+```bash
+python combine_parts.py
+```
+
+Then run the application:
 
 ```bash
 python ableton_scanner_enhanced.py
 ```
 
+### Option 2: Run Directly
+
+You can also run Part 5 directly if you combine imports manually.
+
+## File Structure
+
+```
+ableton-plugin-scanner/
+├── README.md
+├── requirements.txt
+├── combine_parts.py
+├── ableton_scanner_enhanced.py  (generated)
+└── parts/
+    ├── part1_imports.py
+    ├── part2_config.py
+    ├── part3_utils.py
+    ├── part4_scanner.py
+    └── part5_gui.py
+```
+
 ## Requirements
-- Python 3.8+
+
+- Python 3.9+
 - macOS (uses macOS plugin paths and Finder integration)
 - matplotlib
 - watchdog (optional)
 
 ## License
+
 MIT
